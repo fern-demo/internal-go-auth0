@@ -3,6 +3,8 @@
 package client
 
 import (
+	fmt "fmt"
+
 	client "github.com/auth0/go-auth0/v3/management/actions/client"
 	anomalyclient "github.com/auth0/go-auth0/v3/management/anomaly/client"
 	attackprotectionclient "github.com/auth0/go-auth0/v3/management/attackprotection/client"
@@ -107,6 +109,16 @@ type Management struct {
 
 func NewWithOptions(opts ...option.RequestOption) *Management {
 	options := core.NewRequestOptions(opts...)
+	if options.BaseURL == "" && (options.TenantDomain != "") {
+		tenantDomain := options.TenantDomain
+		if tenantDomain == "" {
+			tenantDomain = "{TENANT}.auth0.com"
+		}
+		options.BaseURL = fmt.Sprintf(
+			"https://%s/api/v2",
+			tenantDomain,
+		)
+	}
 	return &Management{
 		Actions:               client.NewClient(options),
 		Branding:              brandingclient.NewClient(options),
