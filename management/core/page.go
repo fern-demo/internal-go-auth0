@@ -27,10 +27,11 @@ type PageRequest[Cursor comparable] struct {
 //   - T: the type of individual items in the page
 //   - R: the response type returned by the paginated endpoint
 type PageResponse[Cursor comparable, T any, R any] struct {
-	Results  []T
-	Response R
-	Next     Cursor
-	Done     bool
+	Results         []T
+	Response        R
+	Next            Cursor
+	Done            bool
+	ContinueOnEmpty bool
 }
 
 // Page represents a single page of results.
@@ -67,19 +68,22 @@ type PageIterator[Cursor comparable, T any, R any] struct {
 // Next returns true if the given iterator has more results,
 // fetching the next page as needed.
 func (p *PageIterator[Cursor, T, R]) Next(ctx context.Context) bool {
-	if p.page == nil || len(p.page.Results) == 0 {
-		return false
-	}
-	if p.index >= len(p.page.Results) {
+	for p.page != nil {
+		if p.index < len(p.page.Results) {
+			p.current = p.page.Results[p.index]
+			p.index++
+			return true
+		}
+		if len(p.page.Results) == 0 && !p.page.RawResponse.ContinueOnEmpty {
+			return false
+		}
 		p.index = 0
 		p.page, p.err = p.page.GetNextPage(ctx)
-		if p.err != nil || p.page == nil || len(p.page.Results) == 0 {
+		if p.err != nil {
 			return false
 		}
 	}
-	p.current = p.page.Results[p.index]
-	p.index += 1
-	return true
+	return false
 }
 
 // Current returns the current element.

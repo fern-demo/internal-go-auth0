@@ -110,10 +110,18 @@ func (c *Client) List(
 	readPageResponse := func(response *management.ListOrganizationMemberRolesOffsetPaginatedResponseContent) *core.PageResponse[*int, *management.Role, *management.ListOrganizationMemberRolesOffsetPaginatedResponseContent] {
 		next += 1
 		results := response.Roles
+		done := len(results) == 0
+		done = done || (response != nil && response.Start != nil && response.Total != nil && float64(*response.Start)+float64(len(results)) >= float64(*response.Total))
+		pageSize := float64(50)
+		if request != nil && request.PerPage != nil {
+			pageSize = float64(*request.PerPage)
+		}
+		done = done || float64(len(results)) < pageSize
 		return &core.PageResponse[*int, *management.Role, *management.ListOrganizationMemberRolesOffsetPaginatedResponseContent]{
 			Results:  results,
 			Response: response,
 			Next:     &next,
+			Done:     done,
 		}
 	}
 	pager := internal.NewOffsetPager(

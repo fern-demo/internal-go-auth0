@@ -93,11 +93,14 @@ func (p *Pager[
 			StatusCode:  httpResponse.StatusCode,
 			Header:      httpResponse.Header,
 			NextPageFunc: func(ctx context.Context) (*core.Page[Cursor, Results, Response], error) {
+				if pageResponse.Done {
+					return nil, core.ErrNoPages
+				}
 				page, err := p.GetPage(ctx, pageResponse.Next)
 				if err != nil {
 					return nil, err
 				}
-				if len(page.Results) == 0 {
+				if len(page.Results) == 0 && !page.RawResponse.ContinueOnEmpty {
 					return nil, core.ErrNoPages
 				}
 				return page, nil

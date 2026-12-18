@@ -169,3 +169,88 @@ func TestPager(t *testing.T) {
 		})
 	}
 }
+
+func TestOffsetPagerContinuation(t *testing.T) {
+	type response struct {
+		Items           []int
+		Done            bool
+		ContinueOnEmpty bool
+	}
+	tests := []struct {
+		name      string
+		pages     []response
+		wantItems []int
+		wantError bool
+	}{
+		{
+			name:      "returns terminal page items without another request",
+			pages:     []response{{Items: []int{1, 2}, Done: true}},
+			wantItems: []int{1, 2},
+		},
+		{
+			name:      "stops at the legacy empty page when no continuation is set",
+			pages:     []response{{Items: []int{1}}, {}},
+			wantItems: []int{1},
+		},
+		{
+			name:      "honors an explicit continuation through empty pages",
+			pages:     []response{{ContinueOnEmpty: true}, {Items: []int{1}}, {ContinueOnEmpty: true}, {Items: []int{2}, Done: true}},
+			wantItems: []int{1, 2},
+		},
+		{
+			name:      "propagates a request error after an empty page",
+			pages:     []response{{ContinueOnEmpty: true}},
+			wantError: true,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			requests := make(chan string, len(tt.pages)+1)
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				requests <- r.URL.Path
+				index := len(requests) - 1
+				if index >= len(tt.pages) {
+					w.WriteHeader(http.StatusBadRequest)
+					return
+				}
+				assert.NoError(t, json.NewEncoder(w).Encode(tt.pages[index]))
+			}))
+			defer server.Close()
+
+			pager := NewOffsetPager(
+				NewCaller(&CallerParams{Client: server.Client()}),
+				func(request *core.PageRequest[int]) *CallParams {
+					return &CallParams{
+						URL:      server.URL,
+						Method:   http.MethodGet,
+						Response: request.Response,
+					}
+				},
+				func(result *response) *core.PageResponse[int, int, *response] {
+					return &core.PageResponse[int, int, *response]{
+						Results:         result.Items,
+						Response:        result,
+						Done:            result.Done,
+						ContinueOnEmpty: result.ContinueOnEmpty,
+					}
+				},
+			)
+			ctx := context.Background()
+			page, err := pager.GetPage(ctx, 0)
+			require.NoError(t, err)
+			var items []int
+			iterator := page.Iterator()
+			for iterator.Next(ctx) {
+				items = append(items, iterator.Current())
+			}
+			assert.Equal(t, tt.wantItems, items)
+			if tt.wantError {
+				require.Error(t, iterator.Err())
+				assert.Len(t, requests, len(tt.pages)+1)
+			} else {
+				require.NoError(t, iterator.Err())
+				assert.Len(t, requests, len(tt.pages))
+			}
+		})
+	}
+}
