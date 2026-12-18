@@ -9,6 +9,7 @@ import (
 	strconv "strconv"
 
 	management "github.com/auth0/go-auth0/v3/management"
+	actions "github.com/auth0/go-auth0/v3/management/actions"
 	versions "github.com/auth0/go-auth0/v3/management/actions/modules/versions"
 	core "github.com/auth0/go-auth0/v3/management/core"
 	internal "github.com/auth0/go-auth0/v3/management/internal"
@@ -85,7 +86,7 @@ func (c *Client) List(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        pageRequest.Response,
-			ErrorDecoder:    internal.NewErrorDecoder(management.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(actions.ErrorCodes),
 		}
 	}
 	next := 1
@@ -236,7 +237,7 @@ func (c *Client) ListActions(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        pageRequest.Response,
-			ErrorDecoder:    internal.NewErrorDecoder(management.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(actions.ErrorCodes),
 		}
 	}
 	next := 1

@@ -3,12 +3,17 @@
 package client
 
 import (
+	fmt "fmt"
+	strings "strings"
+
+	management "github.com/auth0/go-auth0/v3/management"
 	client "github.com/auth0/go-auth0/v3/management/actions/client"
 	agents "github.com/auth0/go-auth0/v3/management/agents"
 	anomalyclient "github.com/auth0/go-auth0/v3/management/anomaly/client"
 	attackprotectionclient "github.com/auth0/go-auth0/v3/management/attackprotection/client"
 	brandingclient "github.com/auth0/go-auth0/v3/management/branding/client"
 	clientgrantsclient "github.com/auth0/go-auth0/v3/management/clientgrants/client"
+	clientprofiles "github.com/auth0/go-auth0/v3/management/clientprofiles"
 	clientsclient "github.com/auth0/go-auth0/v3/management/clients/client"
 	connectionprofiles "github.com/auth0/go-auth0/v3/management/connectionprofiles"
 	connectionsclient "github.com/auth0/go-auth0/v3/management/connections/client"
@@ -19,6 +24,7 @@ import (
 	emailtemplates "github.com/auth0/go-auth0/v3/management/emailtemplates"
 	events "github.com/auth0/go-auth0/v3/management/events"
 	eventstreamsclient "github.com/auth0/go-auth0/v3/management/eventstreams/client"
+	experimentationclient "github.com/auth0/go-auth0/v3/management/experimentation/client"
 	flowsclient "github.com/auth0/go-auth0/v3/management/flows/client"
 	forms "github.com/auth0/go-auth0/v3/management/forms"
 	groupsclient "github.com/auth0/go-auth0/v3/management/groups/client"
@@ -32,7 +38,7 @@ import (
 	networkacls "github.com/auth0/go-auth0/v3/management/networkacls"
 	option "github.com/auth0/go-auth0/v3/management/option"
 	organizationsclient "github.com/auth0/go-auth0/v3/management/organizations/client"
-	organizationtemplates "github.com/auth0/go-auth0/v3/management/organizationtemplates"
+	portals "github.com/auth0/go-auth0/v3/management/portals"
 	promptsclient "github.com/auth0/go-auth0/v3/management/prompts/client"
 	ratelimitpolicies "github.com/auth0/go-auth0/v3/management/ratelimitpolicies"
 	refreshtokens "github.com/auth0/go-auth0/v3/management/refreshtokens"
@@ -60,6 +66,7 @@ type Management struct {
 	Agents                *agents.Client
 	Branding              *brandingclient.Client
 	ClientGrants          *clientgrantsclient.Client
+	ClientProfiles        *clientprofiles.Client
 	Clients               *clientsclient.Client
 	ConnectionProfiles    *connectionprofiles.Client
 	Connections           *connectionsclient.Client
@@ -72,13 +79,14 @@ type Management struct {
 	Forms                 *forms.Client
 	UserGrants            *usergrants.Client
 	Groups                *groupsclient.Client
+	Guardian              *guardianclient.Client
 	Hooks                 *hooksclient.Client
 	Jobs                  *jobsclient.Client
 	LogStreams            *logstreams.Client
 	Logs                  *logs.Client
 	NetworkACLs           *networkacls.Client
-	OrganizationTemplates *organizationtemplates.Client
 	Organizations         *organizationsclient.Client
+	Portals               *portals.Client
 	Prompts               *promptsclient.Client
 	RateLimitPolicies     *ratelimitpolicies.Client
 	RefreshTokens         *refreshtokens.Client
@@ -98,7 +106,7 @@ type Management struct {
 	Anomaly               *anomalyclient.Client
 	AttackProtection      *attackprotectionclient.Client
 	Emails                *emailsclient.Client
-	Guardian              *guardianclient.Client
+	Experimentation       *experimentationclient.Client
 	Keys                  *keysclient.Client
 	RiskAssessments       *riskassessmentsclient.Client
 	Tenants               *tenantsclient.Client
@@ -111,11 +119,30 @@ type Management struct {
 
 func NewWithOptions(opts ...option.RequestOption) *Management {
 	options := core.NewRequestOptions(opts...)
+	if options.TenantDomain != "" {
+		tenantDomain := options.TenantDomain
+		if tenantDomain == "" {
+			tenantDomain = "{TENANT}.auth0.com"
+		}
+		if strings.ContainsFunc(options.TenantDomain, func(r rune) bool {
+			return !(r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' || r >= '0' && r <= '9' || r == '-' || r == '.' || r == '_' || r == '~')
+		}) {
+			panic(fmt.Sprintf("invalid TenantDomain %q: it can only contain letters, digits, \"-\", \".\", \"_\" and \"~\"", options.TenantDomain))
+		}
+		switch options.BaseURL {
+		case "", management.Environments.Default:
+			options.BaseURL = fmt.Sprintf(
+				"https://%s/api/v2",
+				tenantDomain,
+			)
+		}
+	}
 	return &Management{
 		Actions:               client.NewClient(options),
 		Agents:                agents.NewClient(options),
 		Branding:              brandingclient.NewClient(options),
 		ClientGrants:          clientgrantsclient.NewClient(options),
+		ClientProfiles:        clientprofiles.NewClient(options),
 		Clients:               clientsclient.NewClient(options),
 		ConnectionProfiles:    connectionprofiles.NewClient(options),
 		Connections:           connectionsclient.NewClient(options),
@@ -128,13 +155,14 @@ func NewWithOptions(opts ...option.RequestOption) *Management {
 		Forms:                 forms.NewClient(options),
 		UserGrants:            usergrants.NewClient(options),
 		Groups:                groupsclient.NewClient(options),
+		Guardian:              guardianclient.NewClient(options),
 		Hooks:                 hooksclient.NewClient(options),
 		Jobs:                  jobsclient.NewClient(options),
 		LogStreams:            logstreams.NewClient(options),
 		Logs:                  logs.NewClient(options),
 		NetworkACLs:           networkacls.NewClient(options),
-		OrganizationTemplates: organizationtemplates.NewClient(options),
 		Organizations:         organizationsclient.NewClient(options),
+		Portals:               portals.NewClient(options),
 		Prompts:               promptsclient.NewClient(options),
 		RateLimitPolicies:     ratelimitpolicies.NewClient(options),
 		RefreshTokens:         refreshtokens.NewClient(options),
@@ -154,7 +182,7 @@ func NewWithOptions(opts ...option.RequestOption) *Management {
 		Anomaly:               anomalyclient.NewClient(options),
 		AttackProtection:      attackprotectionclient.NewClient(options),
 		Emails:                emailsclient.NewClient(options),
-		Guardian:              guardianclient.NewClient(options),
+		Experimentation:       experimentationclient.NewClient(options),
 		Keys:                  keysclient.NewClient(options),
 		RiskAssessments:       riskassessmentsclient.NewClient(options),
 		Tenants:               tenantsclient.NewClient(options),

@@ -10,6 +10,7 @@ import (
 	core "github.com/auth0/go-auth0/v3/management/core"
 	internal "github.com/auth0/go-auth0/v3/management/internal"
 	option "github.com/auth0/go-auth0/v3/management/option"
+	roles "github.com/auth0/go-auth0/v3/management/roles"
 )
 
 type Client struct {
@@ -103,7 +104,7 @@ func (c *Client) List(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        pageRequest.Response,
-			ErrorDecoder:    internal.NewErrorDecoder(management.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(roles.ErrorCodes),
 		}
 	}
 	readPageResponse := func(response *management.ListRoleUsersPaginatedResponseContent) *core.PageResponse[*string, *management.RoleUser, *management.ListRoleUsersPaginatedResponseContent] {
@@ -114,7 +115,7 @@ func (c *Client) List(
 			Results:  results,
 			Response: response,
 			Next:     next,
-			Done:     next == zeroValue,
+			Done:     next == zeroValue || *next == "",
 		}
 	}
 	pager := internal.NewCursorPager(

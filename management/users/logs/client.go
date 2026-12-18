@@ -12,6 +12,7 @@ import (
 	core "github.com/auth0/go-auth0/v3/management/core"
 	internal "github.com/auth0/go-auth0/v3/management/internal"
 	option "github.com/auth0/go-auth0/v3/management/option"
+	users "github.com/auth0/go-auth0/v3/management/users"
 )
 
 type Client struct {
@@ -94,7 +95,7 @@ func (c *Client) List(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        pageRequest.Response,
-			ErrorDecoder:    internal.NewErrorDecoder(management.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(users.ErrorCodes),
 		}
 	}
 	next := 1

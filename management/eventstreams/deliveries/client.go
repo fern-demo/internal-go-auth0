@@ -8,6 +8,7 @@ import (
 
 	management "github.com/auth0/go-auth0/v3/management"
 	core "github.com/auth0/go-auth0/v3/management/core"
+	eventstreams "github.com/auth0/go-auth0/v3/management/eventstreams"
 	internal "github.com/auth0/go-auth0/v3/management/internal"
 	option "github.com/auth0/go-auth0/v3/management/option"
 )
@@ -83,7 +84,7 @@ func (c *Client) List(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        pageRequest.Response,
-			ErrorDecoder:    internal.NewErrorDecoder(management.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(eventstreams.ErrorCodes),
 		}
 	}
 	readPageResponse := func(response *management.ListEventStreamDeliveriesResponseContent) *core.PageResponse[*string, *management.EventStreamDelivery, *management.ListEventStreamDeliveriesResponseContent] {
@@ -94,7 +95,7 @@ func (c *Client) List(
 			Results:  results,
 			Response: response,
 			Next:     next,
-			Done:     next == zeroValue,
+			Done:     next == zeroValue || *next == "",
 		}
 	}
 	pager := internal.NewCursorPager(

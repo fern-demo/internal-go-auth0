@@ -25,8 +25,7 @@ type CreateRoleResponseContent struct {
 	// Description of this role.
 	Description *string       `json:"description,omitempty" url:"description,omitempty"`
 	Type        *RoleTypeEnum `json:"type,omitempty" url:"type,omitempty"`
-	// The id of the entity that owns this role, such as an organization id.
-	OwnerID *string `json:"owner_id,omitempty" url:"owner_id,omitempty"`
+	OwnerID     *RoleOwnerID  `json:"owner_id,omitempty" url:"owner_id,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -63,7 +62,7 @@ func (c *CreateRoleResponseContent) GetType() RoleTypeEnum {
 	return *c.Type
 }
 
-func (c *CreateRoleResponseContent) GetOwnerID() string {
+func (c *CreateRoleResponseContent) GetOwnerID() RoleOwnerID {
 	if c == nil || c.OwnerID == nil {
 		return ""
 	}
@@ -78,10 +77,12 @@ func (c *CreateRoleResponseContent) GetExtraProperties() map[string]interface{} 
 }
 
 func (c *CreateRoleResponseContent) require(field *big.Int) {
-	if c.explicitFields == nil {
-		c.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if c.explicitFields != nil {
+		next.Set(c.explicitFields)
 	}
-	c.explicitFields.Or(c.explicitFields, field)
+	next.Or(next, field)
+	c.explicitFields = next
 }
 
 // SetID sets the ID field and marks it as non-optional;
@@ -114,7 +115,7 @@ func (c *CreateRoleResponseContent) SetType(type_ *RoleTypeEnum) {
 
 // SetOwnerID sets the OwnerID field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (c *CreateRoleResponseContent) SetOwnerID(ownerID *string) {
+func (c *CreateRoleResponseContent) SetOwnerID(ownerID *RoleOwnerID) {
 	c.OwnerID = ownerID
 	c.require(createRoleResponseContentFieldOwnerID)
 }
@@ -177,8 +178,7 @@ type GetRoleResponseContent struct {
 	// Description of this role.
 	Description *string       `json:"description,omitempty" url:"description,omitempty"`
 	Type        *RoleTypeEnum `json:"type,omitempty" url:"type,omitempty"`
-	// The id of the entity that owns this role, such as an organization id.
-	OwnerID *string `json:"owner_id,omitempty" url:"owner_id,omitempty"`
+	OwnerID     *RoleOwnerID  `json:"owner_id,omitempty" url:"owner_id,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -215,7 +215,7 @@ func (g *GetRoleResponseContent) GetType() RoleTypeEnum {
 	return *g.Type
 }
 
-func (g *GetRoleResponseContent) GetOwnerID() string {
+func (g *GetRoleResponseContent) GetOwnerID() RoleOwnerID {
 	if g == nil || g.OwnerID == nil {
 		return ""
 	}
@@ -230,10 +230,12 @@ func (g *GetRoleResponseContent) GetExtraProperties() map[string]interface{} {
 }
 
 func (g *GetRoleResponseContent) require(field *big.Int) {
-	if g.explicitFields == nil {
-		g.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if g.explicitFields != nil {
+		next.Set(g.explicitFields)
 	}
-	g.explicitFields.Or(g.explicitFields, field)
+	next.Or(next, field)
+	g.explicitFields = next
 }
 
 // SetID sets the ID field and marks it as non-optional;
@@ -266,7 +268,7 @@ func (g *GetRoleResponseContent) SetType(type_ *RoleTypeEnum) {
 
 // SetOwnerID sets the OwnerID field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (g *GetRoleResponseContent) SetOwnerID(ownerID *string) {
+func (g *GetRoleResponseContent) SetOwnerID(ownerID *RoleOwnerID) {
 	g.OwnerID = ownerID
 	g.require(getRoleResponseContentFieldOwnerID)
 }
@@ -369,10 +371,12 @@ func (l *ListRolesOffsetPaginatedResponseContent) GetExtraProperties() map[strin
 }
 
 func (l *ListRolesOffsetPaginatedResponseContent) require(field *big.Int) {
-	if l.explicitFields == nil {
-		l.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if l.explicitFields != nil {
+		next.Set(l.explicitFields)
 	}
-	l.explicitFields.Or(l.explicitFields, field)
+	next.Or(next, field)
+	l.explicitFields = next
 }
 
 // SetStart sets the Start field and marks it as non-optional;
@@ -445,6 +449,9 @@ func (l *ListRolesOffsetPaginatedResponseContent) String() string {
 	return fmt.Sprintf("%#v", l)
 }
 
+// Filter organization-level roles by owner ID. Use an organization ID to filter that organization's roles, or "auth0" to retrieve Auth0-managed System Roles. Required when type is "organization".
+type RoleOwnerIDFilter = string
+
 var (
 	updateRoleResponseContentFieldID          = big.NewInt(1 << 0)
 	updateRoleResponseContentFieldName        = big.NewInt(1 << 1)
@@ -461,8 +468,7 @@ type UpdateRoleResponseContent struct {
 	// Description of this role.
 	Description *string       `json:"description,omitempty" url:"description,omitempty"`
 	Type        *RoleTypeEnum `json:"type,omitempty" url:"type,omitempty"`
-	// The id of the entity that owns this role, such as an organization id.
-	OwnerID *string `json:"owner_id,omitempty" url:"owner_id,omitempty"`
+	OwnerID     *RoleOwnerID  `json:"owner_id,omitempty" url:"owner_id,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -499,7 +505,7 @@ func (u *UpdateRoleResponseContent) GetType() RoleTypeEnum {
 	return *u.Type
 }
 
-func (u *UpdateRoleResponseContent) GetOwnerID() string {
+func (u *UpdateRoleResponseContent) GetOwnerID() RoleOwnerID {
 	if u == nil || u.OwnerID == nil {
 		return ""
 	}
@@ -514,10 +520,12 @@ func (u *UpdateRoleResponseContent) GetExtraProperties() map[string]interface{} 
 }
 
 func (u *UpdateRoleResponseContent) require(field *big.Int) {
-	if u.explicitFields == nil {
-		u.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if u.explicitFields != nil {
+		next.Set(u.explicitFields)
 	}
-	u.explicitFields.Or(u.explicitFields, field)
+	next.Or(next, field)
+	u.explicitFields = next
 }
 
 // SetID sets the ID field and marks it as non-optional;
@@ -550,7 +558,7 @@ func (u *UpdateRoleResponseContent) SetType(type_ *RoleTypeEnum) {
 
 // SetOwnerID sets the OwnerID field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (u *UpdateRoleResponseContent) SetOwnerID(ownerID *string) {
+func (u *UpdateRoleResponseContent) SetOwnerID(ownerID *RoleOwnerID) {
 	u.OwnerID = ownerID
 	u.require(updateRoleResponseContentFieldOwnerID)
 }

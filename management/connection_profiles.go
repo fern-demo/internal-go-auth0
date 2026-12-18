@@ -113,10 +113,12 @@ func (c *ConnectionProfile) GetExtraProperties() map[string]interface{} {
 }
 
 func (c *ConnectionProfile) require(field *big.Int) {
-	if c.explicitFields == nil {
-		c.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if c.explicitFields != nil {
+		next.Set(c.explicitFields)
 	}
-	c.explicitFields.Or(c.explicitFields, field)
+	next.Or(next, field)
+	c.explicitFields = next
 }
 
 // SetID sets the ID field and marks it as non-optional;
@@ -242,10 +244,12 @@ func (c *ConnectionProfileConfig) GetExtraProperties() map[string]interface{} {
 }
 
 func (c *ConnectionProfileConfig) require(field *big.Int) {
-	if c.explicitFields == nil {
-		c.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if c.explicitFields != nil {
+		next.Set(c.explicitFields)
 	}
-	c.explicitFields.Or(c.explicitFields, field)
+	next.Or(next, field)
+	c.explicitFields = next
 }
 
 func (c *ConnectionProfileConfig) UnmarshalJSON(data []byte) error {
@@ -290,11 +294,11 @@ func (c *ConnectionProfileConfig) String() string {
 	return fmt.Sprintf("%#v", c)
 }
 
-// Controls whether organization admins may enable Cross App Access (XAA) on their Identity Providers.
 var (
 	connectionProfileCrossAppAccessResourceAppFieldStatus = big.NewInt(1 << 0)
 )
 
+// Controls whether organization admins may enable Cross App Access (XAA) on their Identity Providers.
 type ConnectionProfileCrossAppAccessResourceApp struct {
 	Status *ConnectionProfileCrossAppAccessResourceAppStatus `json:"status" url:"status"`
 
@@ -320,10 +324,12 @@ func (c *ConnectionProfileCrossAppAccessResourceApp) GetExtraProperties() map[st
 }
 
 func (c *ConnectionProfileCrossAppAccessResourceApp) require(field *big.Int) {
-	if c.explicitFields == nil {
-		c.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if c.explicitFields != nil {
+		next.Set(c.explicitFields)
 	}
-	c.explicitFields.Or(c.explicitFields, field)
+	next.Or(next, field)
+	c.explicitFields = next
 }
 
 // SetStatus sets the Status field and marks it as non-optional;
@@ -375,12 +381,12 @@ func (c *ConnectionProfileCrossAppAccessResourceApp) String() string {
 	return fmt.Sprintf("%#v", c)
 }
 
-// The Cross App Access resource app status configuration.
 var (
 	connectionProfileCrossAppAccessResourceAppStatusFieldDefaultValue  = big.NewInt(1 << 0)
 	connectionProfileCrossAppAccessResourceAppStatusFieldAllowedValues = big.NewInt(1 << 1)
 )
 
+// The Cross App Access resource app status configuration.
 type ConnectionProfileCrossAppAccessResourceAppStatus struct {
 	DefaultValue  ConnectionProfileCrossAppAccessResourceAppStatusDefaultValueEnum   `json:"default_value" url:"default_value"`
 	AllowedValues *ConnectionProfileCrossAppAccessResourceAppStatusAllowedValuesEnum `json:"allowed_values,omitempty" url:"allowed_values,omitempty"`
@@ -414,10 +420,12 @@ func (c *ConnectionProfileCrossAppAccessResourceAppStatus) GetExtraProperties() 
 }
 
 func (c *ConnectionProfileCrossAppAccessResourceAppStatus) require(field *big.Int) {
-	if c.explicitFields == nil {
-		c.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if c.explicitFields != nil {
+		next.Set(c.explicitFields)
 	}
-	c.explicitFields.Or(c.explicitFields, field)
+	next.Or(next, field)
+	c.explicitFields = next
 }
 
 // SetDefaultValue sets the DefaultValue field and marks it as non-optional;
@@ -534,12 +542,12 @@ type ConnectionProfileID = string
 // The name of the connection profile.
 type ConnectionProfileName = string
 
-// The organization of the connection profile.
 var (
 	connectionProfileOrganizationFieldShowAsButton            = big.NewInt(1 << 0)
 	connectionProfileOrganizationFieldAssignMembershipOnLogin = big.NewInt(1 << 1)
 )
 
+// The organization of the connection profile.
 type ConnectionProfileOrganization struct {
 	ShowAsButton            *ConnectionProfileOrganizationShowAsButtonEnum            `json:"show_as_button,omitempty" url:"show_as_button,omitempty"`
 	AssignMembershipOnLogin *ConnectionProfileOrganizationAssignMembershipOnLoginEnum `json:"assign_membership_on_login,omitempty" url:"assign_membership_on_login,omitempty"`
@@ -573,10 +581,12 @@ func (c *ConnectionProfileOrganization) GetExtraProperties() map[string]interfac
 }
 
 func (c *ConnectionProfileOrganization) require(field *big.Int) {
-	if c.explicitFields == nil {
-		c.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if c.explicitFields != nil {
+		next.Set(c.explicitFields)
 	}
-	c.explicitFields.Or(c.explicitFields, field)
+	next.Or(next, field)
+	c.explicitFields = next
 }
 
 // SetShowAsButton sets the ShowAsButton field and marks it as non-optional;
@@ -687,13 +697,15 @@ func (c ConnectionProfileOrganizationShowAsButtonEnum) Ptr() *ConnectionProfileO
 	return &c
 }
 
-// Provisioning settings for connections created from this profile.
 var (
-	connectionProfileProvisioningFieldSCIM = big.NewInt(1 << 0)
+	connectionProfileProvisioningFieldSCIM            = big.NewInt(1 << 0)
+	connectionProfileProvisioningFieldGoogleWorkspace = big.NewInt(1 << 1)
 )
 
+// Provisioning settings for connections created from this profile.
 type ConnectionProfileProvisioning struct {
-	SCIM *ConnectionProfileProvisioningSCIM `json:"scim,omitempty" url:"scim,omitempty"`
+	SCIM            *ConnectionProfileProvisioningSCIM            `json:"scim,omitempty" url:"scim,omitempty"`
+	GoogleWorkspace *ConnectionProfileProvisioningGoogleWorkspace `json:"google_workspace,omitempty" url:"google_workspace,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -709,6 +721,13 @@ func (c *ConnectionProfileProvisioning) GetSCIM() ConnectionProfileProvisioningS
 	return *c.SCIM
 }
 
+func (c *ConnectionProfileProvisioning) GetGoogleWorkspace() ConnectionProfileProvisioningGoogleWorkspace {
+	if c == nil || c.GoogleWorkspace == nil {
+		return ConnectionProfileProvisioningGoogleWorkspace{}
+	}
+	return *c.GoogleWorkspace
+}
+
 func (c *ConnectionProfileProvisioning) GetExtraProperties() map[string]interface{} {
 	if c == nil {
 		return nil
@@ -717,10 +736,12 @@ func (c *ConnectionProfileProvisioning) GetExtraProperties() map[string]interfac
 }
 
 func (c *ConnectionProfileProvisioning) require(field *big.Int) {
-	if c.explicitFields == nil {
-		c.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if c.explicitFields != nil {
+		next.Set(c.explicitFields)
 	}
-	c.explicitFields.Or(c.explicitFields, field)
+	next.Or(next, field)
+	c.explicitFields = next
 }
 
 // SetSCIM sets the SCIM field and marks it as non-optional;
@@ -728,6 +749,13 @@ func (c *ConnectionProfileProvisioning) require(field *big.Int) {
 func (c *ConnectionProfileProvisioning) SetSCIM(scim *ConnectionProfileProvisioningSCIM) {
 	c.SCIM = scim
 	c.require(connectionProfileProvisioningFieldSCIM)
+}
+
+// SetGoogleWorkspace sets the GoogleWorkspace field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConnectionProfileProvisioning) SetGoogleWorkspace(googleWorkspace *ConnectionProfileProvisioningGoogleWorkspace) {
+	c.GoogleWorkspace = googleWorkspace
+	c.require(connectionProfileProvisioningFieldGoogleWorkspace)
 }
 
 func (c *ConnectionProfileProvisioning) UnmarshalJSON(data []byte) error {
@@ -772,11 +800,101 @@ func (c *ConnectionProfileProvisioning) String() string {
 	return fmt.Sprintf("%#v", c)
 }
 
-// SCIM provisioning settings.
+var (
+	connectionProfileProvisioningGoogleWorkspaceFieldSyncUsers = big.NewInt(1 << 0)
+)
+
+// Google Workspace provisioning settings.
+type ConnectionProfileProvisioningGoogleWorkspace struct {
+	SyncUsers ConnectionProfileProvisioningGoogleWorkspaceSyncUsers `json:"sync_users" url:"sync_users"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ConnectionProfileProvisioningGoogleWorkspace) GetSyncUsers() ConnectionProfileProvisioningGoogleWorkspaceSyncUsers {
+	if c == nil {
+		return false
+	}
+	return c.SyncUsers
+}
+
+func (c *ConnectionProfileProvisioningGoogleWorkspace) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ConnectionProfileProvisioningGoogleWorkspace) require(field *big.Int) {
+	next := new(big.Int)
+	if c.explicitFields != nil {
+		next.Set(c.explicitFields)
+	}
+	next.Or(next, field)
+	c.explicitFields = next
+}
+
+// SetSyncUsers sets the SyncUsers field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConnectionProfileProvisioningGoogleWorkspace) SetSyncUsers(syncUsers ConnectionProfileProvisioningGoogleWorkspaceSyncUsers) {
+	c.SyncUsers = syncUsers
+	c.require(connectionProfileProvisioningGoogleWorkspaceFieldSyncUsers)
+}
+
+func (c *ConnectionProfileProvisioningGoogleWorkspace) UnmarshalJSON(data []byte) error {
+	type unmarshaler ConnectionProfileProvisioningGoogleWorkspace
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = ConnectionProfileProvisioningGoogleWorkspace(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ConnectionProfileProvisioningGoogleWorkspace) MarshalJSON() ([]byte, error) {
+	type embed ConnectionProfileProvisioningGoogleWorkspace
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ConnectionProfileProvisioningGoogleWorkspace) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+// Whether the connection is authorized to run Google Workspace user provisioning.
+type ConnectionProfileProvisioningGoogleWorkspaceSyncUsers = bool
+
 var (
 	connectionProfileProvisioningSCIMFieldTokens = big.NewInt(1 << 0)
 )
 
+// SCIM provisioning settings.
 type ConnectionProfileProvisioningSCIM struct {
 	Tokens *ConnectionProfileProvisioningSCIMTokens `json:"tokens" url:"tokens"`
 
@@ -802,10 +920,12 @@ func (c *ConnectionProfileProvisioningSCIM) GetExtraProperties() map[string]inte
 }
 
 func (c *ConnectionProfileProvisioningSCIM) require(field *big.Int) {
-	if c.explicitFields == nil {
-		c.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if c.explicitFields != nil {
+		next.Set(c.explicitFields)
 	}
-	c.explicitFields.Or(c.explicitFields, field)
+	next.Or(next, field)
+	c.explicitFields = next
 }
 
 // SetTokens sets the Tokens field and marks it as non-optional;
@@ -898,13 +1018,19 @@ func (c ConnectionProfileProvisioningSCIMTokenScopeEnum) Ptr() *ConnectionProfil
 // The scopes granted to SCIM tokens.
 type ConnectionProfileProvisioningSCIMTokenScopes = []ConnectionProfileProvisioningSCIMTokenScopeEnum
 
-// SCIM token settings for connections created from this profile.
 var (
 	connectionProfileProvisioningSCIMTokensFieldScopes           = big.NewInt(1 << 0)
 	connectionProfileProvisioningSCIMTokensFieldDefaultExpiry    = big.NewInt(1 << 1)
 	connectionProfileProvisioningSCIMTokensFieldMaxAllowedExpiry = big.NewInt(1 << 2)
 )
 
+// connectionProfileProvisioningSCIMTokensNullableFields maps the wire names of ConnectionProfileProvisioningSCIMTokens's nullable fields (required or optional) to their field bits.
+var connectionProfileProvisioningSCIMTokensNullableFields = map[string]*big.Int{
+	"default_expiry":     connectionProfileProvisioningSCIMTokensFieldDefaultExpiry,
+	"max_allowed_expiry": connectionProfileProvisioningSCIMTokensFieldMaxAllowedExpiry,
+}
+
+// SCIM token settings for connections created from this profile.
 type ConnectionProfileProvisioningSCIMTokens struct {
 	Scopes           ConnectionProfileProvisioningSCIMTokenScopes            `json:"scopes" url:"scopes"`
 	DefaultExpiry    *ConnectionProfileProvisioningSCIMTokenDefaultExpiry    `json:"default_expiry,omitempty" url:"default_expiry,omitempty"`
@@ -946,10 +1072,12 @@ func (c *ConnectionProfileProvisioningSCIMTokens) GetExtraProperties() map[strin
 }
 
 func (c *ConnectionProfileProvisioningSCIMTokens) require(field *big.Int) {
-	if c.explicitFields == nil {
-		c.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if c.explicitFields != nil {
+		next.Set(c.explicitFields)
 	}
-	c.explicitFields.Or(c.explicitFields, field)
+	next.Or(next, field)
+	c.explicitFields = next
 }
 
 // SetScopes sets the Scopes field and marks it as non-optional;
@@ -985,6 +1113,13 @@ func (c *ConnectionProfileProvisioningSCIMTokens) UnmarshalJSON(data []byte) err
 		return err
 	}
 	c.extraProperties = extraProperties
+	presentFields, err := internal.ExplicitFieldsFromJSON(data, connectionProfileProvisioningSCIMTokensNullableFields)
+	if err != nil {
+		return err
+	}
+	if presentFields != nil {
+		c.require(presentFields)
+	}
 	c.rawJSON = json.RawMessage(data)
 	return nil
 }
@@ -1015,13 +1150,13 @@ func (c *ConnectionProfileProvisioningSCIMTokens) String() string {
 	return fmt.Sprintf("%#v", c)
 }
 
-// Connection Profile Strategy Override
 var (
 	connectionProfileStrategyOverrideFieldEnabledFeatures  = big.NewInt(1 << 0)
 	connectionProfileStrategyOverrideFieldConnectionConfig = big.NewInt(1 << 1)
 	connectionProfileStrategyOverrideFieldProvisioning     = big.NewInt(1 << 2)
 )
 
+// Connection Profile Strategy Override
 type ConnectionProfileStrategyOverride struct {
 	EnabledFeatures  *ConnectionProfileStrategyOverridesEnabledFeatures  `json:"enabled_features,omitempty" url:"enabled_features,omitempty"`
 	ConnectionConfig *ConnectionProfileStrategyOverridesConnectionConfig `json:"connection_config,omitempty" url:"connection_config,omitempty"`
@@ -1063,10 +1198,12 @@ func (c *ConnectionProfileStrategyOverride) GetExtraProperties() map[string]inte
 }
 
 func (c *ConnectionProfileStrategyOverride) require(field *big.Int) {
-	if c.explicitFields == nil {
-		c.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if c.explicitFields != nil {
+		next.Set(c.explicitFields)
 	}
-	c.explicitFields.Or(c.explicitFields, field)
+	next.Or(next, field)
+	c.explicitFields = next
 }
 
 // SetEnabledFeatures sets the EnabledFeatures field and marks it as non-optional;
@@ -1132,7 +1269,6 @@ func (c *ConnectionProfileStrategyOverride) String() string {
 	return fmt.Sprintf("%#v", c)
 }
 
-// Strategy-specific overrides for this attribute
 var (
 	connectionProfileStrategyOverridesFieldPingfederate = big.NewInt(1 << 0)
 	connectionProfileStrategyOverridesFieldAd           = big.NewInt(1 << 1)
@@ -1144,6 +1280,7 @@ var (
 	connectionProfileStrategyOverridesFieldSamlp        = big.NewInt(1 << 7)
 )
 
+// Strategy-specific overrides for this attribute
 type ConnectionProfileStrategyOverrides struct {
 	Pingfederate *ConnectionProfileStrategyOverride `json:"pingfederate,omitempty" url:"pingfederate,omitempty"`
 	Ad           *ConnectionProfileStrategyOverride `json:"ad,omitempty" url:"ad,omitempty"`
@@ -1225,10 +1362,12 @@ func (c *ConnectionProfileStrategyOverrides) GetExtraProperties() map[string]int
 }
 
 func (c *ConnectionProfileStrategyOverrides) require(field *big.Int) {
-	if c.explicitFields == nil {
-		c.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if c.explicitFields != nil {
+		next.Set(c.explicitFields)
 	}
-	c.explicitFields.Or(c.explicitFields, field)
+	next.Or(next, field)
+	c.explicitFields = next
 }
 
 // SetPingfederate sets the Pingfederate field and marks it as non-optional;
@@ -1347,10 +1486,12 @@ func (c *ConnectionProfileStrategyOverridesConnectionConfig) GetExtraProperties(
 }
 
 func (c *ConnectionProfileStrategyOverridesConnectionConfig) require(field *big.Int) {
-	if c.explicitFields == nil {
-		c.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if c.explicitFields != nil {
+		next.Set(c.explicitFields)
 	}
-	c.explicitFields.Or(c.explicitFields, field)
+	next.Or(next, field)
+	c.explicitFields = next
 }
 
 func (c *ConnectionProfileStrategyOverridesConnectionConfig) UnmarshalJSON(data []byte) error {
@@ -1398,13 +1539,15 @@ func (c *ConnectionProfileStrategyOverridesConnectionConfig) String() string {
 // Enabled features for a connections profile strategy override.
 type ConnectionProfileStrategyOverridesEnabledFeatures = []EnabledFeaturesEnum
 
-// Provisioning settings for a connection profile strategy override.
 var (
-	connectionProfileStrategyOverridesProvisioningFieldSCIM = big.NewInt(1 << 0)
+	connectionProfileStrategyOverridesProvisioningFieldSCIM            = big.NewInt(1 << 0)
+	connectionProfileStrategyOverridesProvisioningFieldGoogleWorkspace = big.NewInt(1 << 1)
 )
 
+// Provisioning settings for a connection profile strategy override.
 type ConnectionProfileStrategyOverridesProvisioning struct {
-	SCIM *ConnectionProfileProvisioningSCIM `json:"scim,omitempty" url:"scim,omitempty"`
+	SCIM            *ConnectionProfileProvisioningSCIM            `json:"scim,omitempty" url:"scim,omitempty"`
+	GoogleWorkspace *ConnectionProfileProvisioningGoogleWorkspace `json:"google_workspace,omitempty" url:"google_workspace,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -1420,6 +1563,13 @@ func (c *ConnectionProfileStrategyOverridesProvisioning) GetSCIM() ConnectionPro
 	return *c.SCIM
 }
 
+func (c *ConnectionProfileStrategyOverridesProvisioning) GetGoogleWorkspace() ConnectionProfileProvisioningGoogleWorkspace {
+	if c == nil || c.GoogleWorkspace == nil {
+		return ConnectionProfileProvisioningGoogleWorkspace{}
+	}
+	return *c.GoogleWorkspace
+}
+
 func (c *ConnectionProfileStrategyOverridesProvisioning) GetExtraProperties() map[string]interface{} {
 	if c == nil {
 		return nil
@@ -1428,10 +1578,12 @@ func (c *ConnectionProfileStrategyOverridesProvisioning) GetExtraProperties() ma
 }
 
 func (c *ConnectionProfileStrategyOverridesProvisioning) require(field *big.Int) {
-	if c.explicitFields == nil {
-		c.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if c.explicitFields != nil {
+		next.Set(c.explicitFields)
 	}
-	c.explicitFields.Or(c.explicitFields, field)
+	next.Or(next, field)
+	c.explicitFields = next
 }
 
 // SetSCIM sets the SCIM field and marks it as non-optional;
@@ -1439,6 +1591,13 @@ func (c *ConnectionProfileStrategyOverridesProvisioning) require(field *big.Int)
 func (c *ConnectionProfileStrategyOverridesProvisioning) SetSCIM(scim *ConnectionProfileProvisioningSCIM) {
 	c.SCIM = scim
 	c.require(connectionProfileStrategyOverridesProvisioningFieldSCIM)
+}
+
+// SetGoogleWorkspace sets the GoogleWorkspace field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConnectionProfileStrategyOverridesProvisioning) SetGoogleWorkspace(googleWorkspace *ConnectionProfileProvisioningGoogleWorkspace) {
+	c.GoogleWorkspace = googleWorkspace
+	c.require(connectionProfileStrategyOverridesProvisioningFieldGoogleWorkspace)
 }
 
 func (c *ConnectionProfileStrategyOverridesProvisioning) UnmarshalJSON(data []byte) error {
@@ -1483,7 +1642,6 @@ func (c *ConnectionProfileStrategyOverridesProvisioning) String() string {
 	return fmt.Sprintf("%#v", c)
 }
 
-// The structure of the template, which can be used as the payload for creating or updating a Connection Profile.
 var (
 	connectionProfileTemplateFieldName                         = big.NewInt(1 << 0)
 	connectionProfileTemplateFieldOrganization                 = big.NewInt(1 << 1)
@@ -1494,6 +1652,7 @@ var (
 	connectionProfileTemplateFieldProvisioning                 = big.NewInt(1 << 6)
 )
 
+// The structure of the template, which can be used as the payload for creating or updating a Connection Profile.
 type ConnectionProfileTemplate struct {
 	Name                         *ConnectionProfileName              `json:"name,omitempty" url:"name,omitempty"`
 	Organization                 *ConnectionProfileOrganization      `json:"organization,omitempty" url:"organization,omitempty"`
@@ -1567,10 +1726,12 @@ func (c *ConnectionProfileTemplate) GetExtraProperties() map[string]interface{} 
 }
 
 func (c *ConnectionProfileTemplate) require(field *big.Int) {
-	if c.explicitFields == nil {
-		c.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if c.explicitFields != nil {
+		next.Set(c.explicitFields)
 	}
-	c.explicitFields.Or(c.explicitFields, field)
+	next.Or(next, field)
+	c.explicitFields = next
 }
 
 // SetName sets the Name field and marks it as non-optional;
@@ -1713,10 +1874,12 @@ func (c *ConnectionProfileTemplateItem) GetExtraProperties() map[string]interfac
 }
 
 func (c *ConnectionProfileTemplateItem) require(field *big.Int) {
-	if c.explicitFields == nil {
-		c.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if c.explicitFields != nil {
+		next.Set(c.explicitFields)
 	}
-	c.explicitFields.Or(c.explicitFields, field)
+	next.Or(next, field)
+	c.explicitFields = next
 }
 
 // SetID sets the ID field and marks it as non-optional;
@@ -1883,10 +2046,12 @@ func (c *CreateConnectionProfileResponseContent) GetExtraProperties() map[string
 }
 
 func (c *CreateConnectionProfileResponseContent) require(field *big.Int) {
-	if c.explicitFields == nil {
-		c.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if c.explicitFields != nil {
+		next.Set(c.explicitFields)
 	}
-	c.explicitFields.Or(c.explicitFields, field)
+	next.Or(next, field)
+	c.explicitFields = next
 }
 
 // SetID sets the ID field and marks it as non-optional;
@@ -2000,6 +2165,7 @@ type EnabledFeaturesEnum string
 const (
 	EnabledFeaturesEnumSCIM            EnabledFeaturesEnum = "scim"
 	EnabledFeaturesEnumUniversalLogout EnabledFeaturesEnum = "universal_logout"
+	EnabledFeaturesEnumDirectorySync   EnabledFeaturesEnum = "directory_sync"
 )
 
 func NewEnabledFeaturesEnumFromString(s string) (EnabledFeaturesEnum, error) {
@@ -2008,6 +2174,8 @@ func NewEnabledFeaturesEnumFromString(s string) (EnabledFeaturesEnum, error) {
 		return EnabledFeaturesEnumSCIM, nil
 	case "universal_logout":
 		return EnabledFeaturesEnumUniversalLogout, nil
+	case "directory_sync":
+		return EnabledFeaturesEnumDirectorySync, nil
 	}
 	var t EnabledFeaturesEnum
 	return "", fmt.Errorf("%s is not a valid %T", s, t)
@@ -2118,10 +2286,12 @@ func (g *GetConnectionProfileResponseContent) GetExtraProperties() map[string]in
 }
 
 func (g *GetConnectionProfileResponseContent) require(field *big.Int) {
-	if g.explicitFields == nil {
-		g.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if g.explicitFields != nil {
+		next.Set(g.explicitFields)
 	}
-	g.explicitFields.Or(g.explicitFields, field)
+	next.Or(next, field)
+	g.explicitFields = next
 }
 
 // SetID sets the ID field and marks it as non-optional;
@@ -2278,10 +2448,12 @@ func (g *GetConnectionProfileTemplateResponseContent) GetExtraProperties() map[s
 }
 
 func (g *GetConnectionProfileTemplateResponseContent) require(field *big.Int) {
-	if g.explicitFields == nil {
-		g.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if g.explicitFields != nil {
+		next.Set(g.explicitFields)
 	}
-	g.explicitFields.Or(g.explicitFields, field)
+	next.Or(next, field)
+	g.explicitFields = next
 }
 
 // SetID sets the ID field and marks it as non-optional;
@@ -2376,10 +2548,12 @@ func (l *ListConnectionProfileTemplateResponseContent) GetExtraProperties() map[
 }
 
 func (l *ListConnectionProfileTemplateResponseContent) require(field *big.Int) {
-	if l.explicitFields == nil {
-		l.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if l.explicitFields != nil {
+		next.Set(l.explicitFields)
 	}
-	l.explicitFields.Or(l.explicitFields, field)
+	next.Or(next, field)
+	l.explicitFields = next
 }
 
 // SetConnectionProfileTemplates sets the ConnectionProfileTemplates field and marks it as non-optional;
@@ -2470,10 +2644,12 @@ func (l *ListConnectionProfilesPaginatedResponseContent) GetExtraProperties() ma
 }
 
 func (l *ListConnectionProfilesPaginatedResponseContent) require(field *big.Int) {
-	if l.explicitFields == nil {
-		l.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if l.explicitFields != nil {
+		next.Set(l.explicitFields)
 	}
-	l.explicitFields.Or(l.explicitFields, field)
+	next.Or(next, field)
+	l.explicitFields = next
 }
 
 // SetNext sets the Next field and marks it as non-optional;
@@ -2633,10 +2809,12 @@ func (u *UpdateConnectionProfileResponseContent) GetExtraProperties() map[string
 }
 
 func (u *UpdateConnectionProfileResponseContent) require(field *big.Int) {
-	if u.explicitFields == nil {
-		u.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if u.explicitFields != nil {
+		next.Set(u.explicitFields)
 	}
-	u.explicitFields.Or(u.explicitFields, field)
+	next.Or(next, field)
+	u.explicitFields = next
 }
 
 // SetID sets the ID field and marks it as non-optional;

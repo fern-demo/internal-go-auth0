@@ -11,6 +11,7 @@ import (
 	management "github.com/auth0/go-auth0/v3/management"
 	core "github.com/auth0/go-auth0/v3/management/core"
 	internal "github.com/auth0/go-auth0/v3/management/internal"
+	keys "github.com/auth0/go-auth0/v3/management/keys"
 	option "github.com/auth0/go-auth0/v3/management/option"
 )
 
@@ -83,7 +84,7 @@ func (c *Client) List(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        pageRequest.Response,
-			ErrorDecoder:    internal.NewErrorDecoder(management.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(keys.ErrorCodes),
 		}
 	}
 	next := 1

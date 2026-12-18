@@ -7,6 +7,7 @@ import (
 	http "net/http"
 
 	management "github.com/auth0/go-auth0/v3/management"
+	connections "github.com/auth0/go-auth0/v3/management/connections"
 	synchronizations "github.com/auth0/go-auth0/v3/management/connections/directoryprovisioning/synchronizations"
 	core "github.com/auth0/go-auth0/v3/management/core"
 	internal "github.com/auth0/go-auth0/v3/management/internal"
@@ -82,7 +83,7 @@ func (c *Client) List(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        pageRequest.Response,
-			ErrorDecoder:    internal.NewErrorDecoder(management.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(connections.ErrorCodes),
 		}
 	}
 	readPageResponse := func(response *management.ListDirectoryProvisioningsResponseContent) *core.PageResponse[*string, *management.DirectoryProvisioning, *management.ListDirectoryProvisioningsResponseContent] {
@@ -93,7 +94,7 @@ func (c *Client) List(
 			Results:  results,
 			Response: response,
 			Next:     next,
-			Done:     next == zeroValue,
+			Done:     next == zeroValue || *next == "",
 		}
 	}
 	pager := internal.NewCursorPager(
@@ -247,7 +248,7 @@ func (c *Client) ListSynchronizedGroups(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        pageRequest.Response,
-			ErrorDecoder:    internal.NewErrorDecoder(management.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(connections.ErrorCodes),
 		}
 	}
 	readPageResponse := func(response *management.ListSynchronizedGroupsResponseContent) *core.PageResponse[*string, *management.SynchronizedGroupPayload, *management.ListSynchronizedGroupsResponseContent] {
@@ -258,7 +259,7 @@ func (c *Client) ListSynchronizedGroups(
 			Results:  results,
 			Response: response,
 			Next:     next,
-			Done:     next == zeroValue,
+			Done:     next == zeroValue || *next == "",
 		}
 	}
 	pager := internal.NewCursorPager(

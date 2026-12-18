@@ -7,6 +7,7 @@ import (
 	http "net/http"
 
 	management "github.com/auth0/go-auth0/v3/management"
+	connections "github.com/auth0/go-auth0/v3/management/connections"
 	tokens "github.com/auth0/go-auth0/v3/management/connections/scimconfiguration/tokens"
 	core "github.com/auth0/go-auth0/v3/management/core"
 	internal "github.com/auth0/go-auth0/v3/management/internal"
@@ -82,7 +83,7 @@ func (c *Client) List(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        pageRequest.Response,
-			ErrorDecoder:    internal.NewErrorDecoder(management.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(connections.ErrorCodes),
 		}
 	}
 	readPageResponse := func(response *management.ListSCIMConfigurationsResponseContent) *core.PageResponse[*string, *management.SCIMConfiguration, *management.ListSCIMConfigurationsResponseContent] {
@@ -93,7 +94,7 @@ func (c *Client) List(
 			Results:  results,
 			Response: response,
 			Next:     next,
-			Done:     next == zeroValue,
+			Done:     next == zeroValue || *next == "",
 		}
 	}
 	pager := internal.NewCursorPager(
